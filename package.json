@@ -1,0 +1,23 @@
+{
+  "name": "nova-player",
+  "version": "0.1.0",
+  "description": "Nova - A modern media player",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "build": "vite build",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^10.0.5",
+    "electron": "^44.0.0",
+    "vite": "^6.0.0",
+    "wait-on": "^9.1.0"
+  }
+}
