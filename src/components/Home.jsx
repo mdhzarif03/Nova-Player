@@ -1,73 +1,101 @@
 import { Play, FolderOpen, Film, Music, Tv } from "lucide-react";
 
-export default function Home({ openFile, setView }) {
+import MediaCard from "./MediaCard";
+
+export default function Home({ openFile, openFolder, recent, playMedia }) {
   return (
     <section className="home">
-      <div className="hero">
-        <div>
-          <div className="eyebrow">YOUR MEDIA. YOUR WAY.</div>
+      <section className="hero">
+        <div className="hero-glow" />
 
-          <h1>Welcome to Nova.</h1>
+        <div className="hero-content">
+          <div className="hero-badge">NOVA MEDIA PLAYER</div>
+
+          <h1>
+            Your media.
+            <br />
+            <span>Beautifully simple.</span>
+          </h1>
 
           <p>
-            A modern media player built for people who want their media to just
-            work.
+            A modern, powerful media player designed to make your entire media
+            collection effortless.
           </p>
 
-          <div className="hero-actions">
+          <div className="hero-buttons">
             <button className="primary-button" onClick={openFile}>
-              <Play size={18} />
+              <Play size={18} fill="currentColor" />
               Open Media
             </button>
 
-            <button className="secondary-button">
+            <button className="secondary-button" onClick={openFolder}>
               <FolderOpen size={18} />
               Open Folder
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="section">
-        <div className="section-header">
+      {recent.length > 0 && (
+        <section className="content-section">
+          <div className="section-heading">
+            <div>
+              <h2>Continue Watching</h2>
+
+              <p>Recently opened media</p>
+            </div>
+          </div>
+
+          <div className="media-grid">
+            {recent.slice(0, 5).map((media) => (
+              <MediaCard key={media.path} media={media} onPlay={playMedia} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="content-section">
+        <div className="section-heading">
           <div>
             <h2>Explore</h2>
-            <p>Your media categories</p>
+
+            <p>Everything in one place</p>
           </div>
         </div>
 
         <div className="category-grid">
-          <Category
+          <CategoryCard
             icon={<Film />}
             title="Movies"
-            subtitle="Your movie collection"
+            description="Your movie collection"
           />
 
-          <Category
+          <CategoryCard
             icon={<Tv />}
             title="TV Shows"
-            subtitle="Series and episodes"
+            description="Series and episodes"
           />
 
-          <Category
+          <CategoryCard
             icon={<Music />}
             title="Music"
-            subtitle="Your audio library"
+            description="Your audio collection"
           />
         </div>
-      </div>
+      </section>
     </section>
   );
 }
 
-function Category({ icon, title, subtitle }) {
+function CategoryCard({ icon, title, description }) {
   return (
     <div className="category-card">
       <div className="category-icon">{icon}</div>
 
       <div>
         <h3>{title}</h3>
-        <p>{subtitle}</p>
+
+        <p>{description}</p>
       </div>
     </div>
   );

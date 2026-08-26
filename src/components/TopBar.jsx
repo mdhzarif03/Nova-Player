@@ -1,19 +1,19 @@
 import { Search, FolderOpen } from "lucide-react";
 
-export default function TopBar({ openFile, setView }) {
+export default function TopBar({ openFile, openFolder }) {
   return (
     <header className="topbar">
-      <div className="search">
-        <Search size={19} />
+      <div className="search-box">
+        <Search size={18} />
 
-        <input placeholder="Search your media..." />
+        <input type="text" placeholder="Search your media..." />
 
-        <span className="shortcut">Ctrl K</span>
+        <kbd>Ctrl K</kbd>
       </div>
 
       <div className="top-actions">
-        <button className="icon-button" onClick={openFile} title="Open file">
-          <FolderOpen size={20} />
+        <button className="top-button" onClick={openFolder} title="Open folder">
+          <FolderOpen size={19} />
         </button>
       </div>
     </header>

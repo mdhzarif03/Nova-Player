@@ -1,18 +1,23 @@
-const { app, BrowserWindow, ipcMain, dialog } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain } = require("electron");
 
 const path = require("path");
 const fs = require("fs");
 
 let mainWindow;
 
+const isDev = !app.isPackaged;
+
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1400,
-    height: 850,
-    minWidth: 1000,
+    width: 1440,
+    height: 900,
+
+    minWidth: 1050,
     minHeight: 650,
 
     backgroundColor: "#09090b",
+
+    title: "Nova",
 
     titleBarStyle: "hidden",
 
@@ -23,7 +28,15 @@ function createWindow() {
     },
   });
 
-  mainWindow.loadURL("http://localhost:5173");
+  if (isDev) {
+    mainWindow.loadURL("http://localhost:5173");
+  } else {
+    mainWindow.loadFile(path.join(__dirname, "../dist/index.html"));
+  }
+
+  mainWindow.on("closed", () => {
+    mainWindow = null;
+  });
 }
 
 app.whenReady().then(() => {
@@ -42,27 +55,44 @@ app.on("window-all-closed", () => {
   }
 });
 
-ipcMain.handle("open-file", async () => {
+/*
+|--------------------------------------------------------------------------
+| File picker
+|--------------------------------------------------------------------------
+*/
+
+ipcMain.handle("dialog:openFile", async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
+    title: "Open Media",
+
     properties: ["openFile"],
+
     filters: [
       {
-        name: "Media",
+        name: "Media Files",
+
         extensions: [
           "mp4",
           "mkv",
           "webm",
           "avi",
           "mov",
-          "flv",
-          "wmv",
           "m4v",
+          "wmv",
+          "flv",
+
           "mp3",
           "wav",
           "flac",
           "aac",
           "ogg",
+          "m4a",
         ],
+      },
+
+      {
+        name: "All Files",
+        extensions: ["*"],
       },
     ],
   });
@@ -74,8 +104,16 @@ ipcMain.handle("open-file", async () => {
   return result.filePaths[0];
 });
 
-ipcMain.handle("open-folder", async () => {
+/*
+|--------------------------------------------------------------------------
+| Folder picker
+|--------------------------------------------------------------------------
+*/
+
+ipcMain.handle("dialog:openFolder", async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
+    title: "Open Media Folder",
+
     properties: ["openDirectory"],
   });
 
@@ -86,29 +124,79 @@ ipcMain.handle("open-folder", async () => {
   return result.filePaths[0];
 });
 
-ipcMain.handle("read-folder", async (_, folderPath) => {
-  const supported = [
+/*
+|--------------------------------------------------------------------------
+| Read media folder
+|--------------------------------------------------------------------------
+*/
+
+ipcMain.handle("media:readFolder", async (_, folderPath) => {
+  const supportedExtensions = new Set([
     ".mp4",
     ".mkv",
     ".webm",
     ".avi",
     ".mov",
-    ".flv",
-    ".wmv",
     ".m4v",
+    ".wmv",
+    ".flv",
+
     ".mp3",
     ".wav",
     ".flac",
     ".aac",
     ".ogg",
-  ];
+    ".m4a",
+  ]);
 
-  const files = fs.readdirSync(folderPath);
+  try {
+    const entries = fs.readdirSync(folderPath, {
+      withFileTypes: true,
+    });
 
-  return files
-    .filter((file) => supported.includes(path.extname(file).toLowerCase()))
-    .map((file) => ({
-      name: file,
-      path: path.join(folderPath, file),
-    }));
+    return entries
+      .filter((entry) => entry.isFile())
+      .filter((entry) =>
+        supportedExtensions.has(path.extname(entry.name).toLowerCase()),
+      )
+      .map((entry) => {
+        const fullPath = path.join(folderPath, entry.name);
+
+        return {
+          name: entry.name,
+          path: fullPath,
+          extension: path.extname(entry.name).toLowerCase(),
+        };
+      });
+  } catch (error) {
+    console.error("Failed to read folder:", error);
+
+    return [];
+  }
+});
+
+/*
+|--------------------------------------------------------------------------
+| Window controls
+|--------------------------------------------------------------------------
+*/
+
+ipcMain.handle("window:minimize", () => {
+  mainWindow?.minimize();
+});
+
+ipcMain.handle("window:maximize", () => {
+  if (!mainWindow) {
+    return;
+  }
+
+  if (mainWindow.isMaximized()) {
+    mainWindow.unmaximize();
+  } else {
+    mainWindow.maximize();
+  }
+});
+
+ipcMain.handle("window:close", () => {
+  mainWindow?.close();
 });
