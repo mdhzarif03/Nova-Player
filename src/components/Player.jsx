@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   Play,
@@ -10,9 +10,21 @@ import {
   SkipForward,
   ArrowLeft,
   ListVideo,
+  Info,
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  X,
 } from "lucide-react";
 
-export default function Player({ media, queue, playMedia, setView }) {
+export default function Player({
+  media,
+  queue,
+  playMedia,
+  playNext,
+  playPrevious,
+  setView,
+}) {
   const videoRef = useRef(null);
 
   const containerRef = useRef(null);
@@ -29,16 +41,21 @@ export default function Player({ media, queue, playMedia, setView }) {
 
   const [showQueue, setShowQueue] = useState(false);
 
-  const fileUrl = `file://${media.path
-    .replaceAll("\\", "/")
-    .replaceAll("#", "%23")
-    .replaceAll("?", "%3F")}`;
+  const [showInfo, setShowInfo] = useState(false);
 
-  /*
-  |--------------------------------------------------------------------------
-  | Load media
-  |--------------------------------------------------------------------------
-  */
+  const [error, setError] = useState(null);
+
+  const fileUrl = useMemo(() => {
+    let normalized = media.path.replaceAll("\\", "/");
+
+    normalized = encodeURI(normalized);
+
+    return `file:///${normalized}`;
+  }, [media.path]);
+
+  /* ============================================================
+     LOAD MEDIA
+  ============================================================ */
 
   useEffect(() => {
     const video = videoRef.current;
@@ -47,17 +64,17 @@ export default function Player({ media, queue, playMedia, setView }) {
       return;
     }
 
-    video.load();
-
-    setCurrentTime(0);
+    setError(null);
     setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+
+    video.load();
   }, [media.path]);
 
-  /*
-  |--------------------------------------------------------------------------
-  | Play
-  |--------------------------------------------------------------------------
-  */
+  /* ============================================================
+     PLAY / PAUSE
+  ============================================================ */
 
   function togglePlay() {
     const video = videoRef.current;
@@ -67,17 +84,17 @@ export default function Player({ media, queue, playMedia, setView }) {
     }
 
     if (video.paused) {
-      video.play().catch(() => {});
+      video.play().catch(() => {
+        setError("Nova couldn't play this file.");
+      });
     } else {
       video.pause();
     }
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | Seek
-  |--------------------------------------------------------------------------
-  */
+  /* ============================================================
+     SEEK
+  ============================================================ */
 
   function seek(seconds) {
     const video = videoRef.current;
@@ -92,21 +109,17 @@ export default function Player({ media, queue, playMedia, setView }) {
     );
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | Volume
-  |--------------------------------------------------------------------------
-  */
+  /* ============================================================
+     VOLUME
+  ============================================================ */
 
   function changeVolume(value) {
     const newVolume = Number(value);
 
     setVolume(newVolume);
 
-    const video = videoRef.current;
-
-    if (video) {
-      video.volume = newVolume;
+    if (videoRef.current) {
+      videoRef.current.volume = newVolume;
     }
 
     if (newVolume > 0) {
@@ -114,29 +127,19 @@ export default function Player({ media, queue, playMedia, setView }) {
     }
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | Mute
-  |--------------------------------------------------------------------------
-  */
-
   function toggleMute() {
-    const video = videoRef.current;
-
-    if (!video) {
+    if (!videoRef.current) {
       return;
     }
 
-    video.muted = !video.muted;
+    videoRef.current.muted = !videoRef.current.muted;
 
-    setMuted(video.muted);
+    setMuted(videoRef.current.muted);
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | Fullscreen
-  |--------------------------------------------------------------------------
-  */
+  /* ============================================================
+     FULLSCREEN
+  ============================================================ */
 
   async function fullscreen() {
     if (!document.fullscreenElement) {
@@ -146,11 +149,9 @@ export default function Player({ media, queue, playMedia, setView }) {
     }
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | Keyboard controls
-  |--------------------------------------------------------------------------
-  */
+  /* ============================================================
+     KEYBOARD
+  ============================================================ */
 
   useEffect(() => {
     function handleKey(event) {
@@ -163,37 +164,58 @@ export default function Player({ media, queue, playMedia, setView }) {
       switch (event.key.toLowerCase()) {
         case " ":
           event.preventDefault();
+
           togglePlay();
+
           break;
 
         case "arrowleft":
           seek(-5);
+
           break;
 
         case "arrowright":
           seek(5);
+
           break;
 
         case "m":
           toggleMute();
+
           break;
 
         case "f":
           fullscreen();
+
+          break;
+
+        case "n":
+          playNext();
+
+          break;
+
+        case "p":
+          playPrevious();
+
+          break;
+
+        case "escape":
+          if (document.fullscreenElement) {
+            document.exitFullscreen();
+          }
+
           break;
       }
     }
 
     window.addEventListener("keydown", handleKey);
 
-    return () => {
-      window.removeEventListener("keydown", handleKey);
-    };
+    return () => window.removeEventListener("keydown", handleKey);
   });
 
   return (
     <section className="player-page">
-      <div className="player" ref={containerRef}>
+      <div className="player" ref={containerRef} onDoubleClick={fullscreen}>
         <video
           ref={videoRef}
           src={fileUrl}
@@ -208,24 +230,70 @@ export default function Player({ media, queue, playMedia, setView }) {
           onLoadedMetadata={(event) =>
             setDuration(event.currentTarget.duration)
           }
+          onEnded={() => {
+            setPlaying(false);
+            playNext();
+          }}
+          onError={() => {
+            setError(
+              "This format isn't supported by Nova's current playback engine.",
+            );
+          }}
         />
 
         <div className="player-gradient" />
 
+        {/* TOP */}
+
         <div className="player-top">
-          <button className="player-icon" onClick={() => setView("home")}>
-            <ArrowLeft size={20} />
-          </button>
+          <div className="player-top-left">
+            <button className="player-icon" onClick={() => setView("home")}>
+              <ArrowLeft size={20} />
+            </button>
 
-          <div className="player-title">{media.name}</div>
+            <div className="player-title">{media.name}</div>
+          </div>
 
-          <button
-            className="player-icon"
-            onClick={() => setShowQueue((value) => !value)}
-          >
-            <ListVideo size={20} />
-          </button>
+          <div className="player-top-right">
+            <button
+              className="player-icon"
+              onClick={() => setShowInfo((value) => !value)}
+            >
+              <Info size={19} />
+            </button>
+
+            <button
+              className="player-icon"
+              onClick={() => setShowQueue((value) => !value)}
+            >
+              <ListVideo size={20} />
+            </button>
+          </div>
         </div>
+
+        {/* ERROR */}
+
+        {error && (
+          <div className="player-error">
+            <AlertTriangle size={22} />
+
+            <div>
+              <strong>Playback problem</strong>
+
+              <p>{error}</p>
+
+              <small>
+                Advanced codec support will be provided by Nova's native engine.
+              </small>
+            </div>
+
+            <button onClick={() => setError(null)}>
+              <X size={17} />
+            </button>
+          </div>
+        )}
+
+        {/* CONTROLS */}
 
         <div className="player-controls">
           <input
@@ -248,7 +316,19 @@ export default function Player({ media, queue, playMedia, setView }) {
 
           <div className="control-row">
             <div className="control-left">
-              <button className="control-button" onClick={() => seek(-10)}>
+              <button
+                className="control-button"
+                title="Previous"
+                onClick={playPrevious}
+              >
+                <ChevronLeft size={20} />
+              </button>
+
+              <button
+                className="control-button"
+                title="Back 10 seconds"
+                onClick={() => seek(-10)}
+              >
                 <SkipBack size={19} />
               </button>
 
@@ -260,8 +340,20 @@ export default function Player({ media, queue, playMedia, setView }) {
                 )}
               </button>
 
-              <button className="control-button" onClick={() => seek(10)}>
+              <button
+                className="control-button"
+                title="Forward 10 seconds"
+                onClick={() => seek(10)}
+              >
                 <SkipForward size={19} />
+              </button>
+
+              <button
+                className="control-button"
+                title="Next"
+                onClick={playNext}
+              >
+                <ChevronRight size={20} />
               </button>
 
               <button className="control-button" onClick={toggleMute}>
@@ -297,9 +389,21 @@ export default function Player({ media, queue, playMedia, setView }) {
           </div>
         </div>
 
+        {/* QUEUE */}
+
         {showQueue && (
           <aside className="queue-panel">
-            <div className="queue-title">Up Next</div>
+            <div className="queue-header">
+              <div>
+                <strong>Up Next</strong>
+
+                <span>{queue.length} items</span>
+              </div>
+
+              <button onClick={() => setShowQueue(false)}>
+                <X size={16} />
+              </button>
+            </div>
 
             {queue.map((item, index) => (
               <button
@@ -309,16 +413,63 @@ export default function Player({ media, queue, playMedia, setView }) {
                 }`}
                 onClick={() => playMedia(item)}
               >
-                <span>{index + 1}</span>
+                <span>{String(index + 1).padStart(2, "0")}</span>
 
                 <strong>{item.name}</strong>
               </button>
             ))}
           </aside>
         )}
+
+        {/* INFO */}
+
+        {showInfo && (
+          <aside className="info-panel">
+            <div className="queue-header">
+              <strong>Media Information</strong>
+
+              <button onClick={() => setShowInfo(false)}>
+                <X size={16} />
+              </button>
+            </div>
+
+            <InfoRow label="Name" value={media.name} />
+
+            <InfoRow label="Path" value={media.path} />
+
+            <InfoRow
+              label="Type"
+              value={media.extension || getExtension(media.name)}
+            />
+          </aside>
+        )}
       </div>
     </section>
   );
+}
+
+/* ============================================================
+   HELPERS
+============================================================ */
+
+function InfoRow({ label, value }) {
+  return (
+    <div className="info-row">
+      <span>{label}</span>
+
+      <strong>{value}</strong>
+    </div>
+  );
+}
+
+function getExtension(name) {
+  const parts = name.split(".");
+
+  if (parts.length < 2) {
+    return "Unknown";
+  }
+
+  return "." + parts.pop().toLowerCase();
 }
 
 function formatTime(seconds) {

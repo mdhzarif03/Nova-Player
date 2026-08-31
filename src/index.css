@@ -1069,4 +1069,302 @@ input[type="range"]::-webkit-slider-thumb {
   .player-page {
     padding: 10px;
   }
+  /* ============================================================
+   NOVA V0.2
+============================================================ */
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .window-controls {
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+
+    margin-left: 8px;
+
+    border-left: 1px solid #24242a;
+
+    padding-left: 8px;
+  }
+
+  .window-controls button {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+
+    color: #71717a;
+
+    cursor: pointer;
+
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .window-controls button:hover {
+    background: #202025;
+    color: white;
+  }
+
+  .window-controls .close-button:hover {
+    background: #c42b3b;
+    color: white;
+  }
+
+  /* ============================================================
+   PLAYER TOP
+============================================================ */
+
+  .player-top-left,
+  .player-top-right {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+  }
+
+  .player-top-right {
+    gap: 7px;
+  }
+
+  /* ============================================================
+   PLAYER ERROR
+============================================================ */
+
+  .player-error {
+    position: absolute;
+
+    z-index: 20;
+
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: min(520px, 80%);
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 15px;
+
+    padding: 20px;
+
+    border: 1px solid #3d3030;
+
+    border-radius: 14px;
+
+    background: rgba(20, 15, 16, 0.94);
+
+    backdrop-filter: blur(20px);
+
+    color: #f4f4f5;
+
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.55);
+  }
+
+  .player-error svg {
+    flex-shrink: 0;
+
+    color: #f59e0b;
+  }
+
+  .player-error strong {
+    display: block;
+
+    font-size: 14px;
+  }
+
+  .player-error p {
+    margin: 5px 0;
+
+    color: #a1a1aa;
+
+    font-size: 13px;
+  }
+
+  .player-error small {
+    color: #71717a;
+
+    font-size: 11px;
+
+    line-height: 1.5;
+  }
+
+  .player-error > button {
+    margin-left: auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    border-radius: 7px;
+
+    background: transparent;
+
+    color: #71717a;
+
+    cursor: pointer;
+  }
+
+  .player-error > button:hover {
+    background: #27272a;
+    color: white;
+  }
+
+  /* ============================================================
+   QUEUE HEADER
+============================================================ */
+
+  .queue-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 7px 8px 12px;
+  }
+
+  .queue-header > div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+  }
+
+  .queue-header strong {
+    color: #e4e4e7;
+
+    font-size: 12px;
+  }
+
+  .queue-header span {
+    color: #52525b;
+
+    font-size: 10px;
+  }
+
+  .queue-header > button {
+    width: 28px;
+    height: 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 7px;
+
+    background: transparent;
+
+    color: #71717a;
+
+    cursor: pointer;
+  }
+
+  .queue-header > button:hover {
+    background: #27272a;
+    color: white;
+  }
+
+  /* ============================================================
+   INFO PANEL
+============================================================ */
+
+  .info-panel {
+    position: absolute;
+
+    z-index: 15;
+
+    top: 65px;
+    right: 20px;
+
+    width: 350px;
+
+    padding: 12px;
+
+    border: 1px solid #303038;
+
+    border-radius: 13px;
+
+    background: rgba(15, 15, 18, 0.95);
+
+    backdrop-filter: blur(20px);
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .info-row {
+    padding: 11px 8px;
+
+    border-top: 1px solid #222228;
+  }
+
+  .info-row span {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #52525b;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.7px;
+  }
+
+  .info-row strong {
+    display: block;
+
+    overflow: hidden;
+
+    color: #bcbcc4;
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    line-height: 1.5;
+
+    text-overflow: ellipsis;
+  }
+
+  /* ============================================================
+   PLAYER RANGE
+============================================================ */
+
+  .timeline {
+    cursor: pointer;
+  }
+
+  .timeline::-webkit-slider-thumb {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* ============================================================
+   DRAG & DROP FEEL
+============================================================ */
+
+  .app {
+    user-select: none;
+  }
+
+  input {
+    user-select: text;
+  }
 }

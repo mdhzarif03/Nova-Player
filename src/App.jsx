@@ -20,11 +20,9 @@ export default function App() {
     }
   });
 
-  /*
-  |--------------------------------------------------------------------------
-  | Save recent media
-  |--------------------------------------------------------------------------
-  */
+  /* ============================================================
+     RECENT
+  ============================================================ */
 
   const addToRecent = useCallback((media) => {
     if (!media) {
@@ -42,11 +40,9 @@ export default function App() {
     });
   }, []);
 
-  /*
-  |--------------------------------------------------------------------------
-  | Play media
-  |--------------------------------------------------------------------------
-  */
+  /* ============================================================
+     PLAY MEDIA
+  ============================================================ */
 
   const playMedia = useCallback(
     (media) => {
@@ -63,11 +59,9 @@ export default function App() {
     [addToRecent],
   );
 
-  /*
-  |--------------------------------------------------------------------------
-  | Open file
-  |--------------------------------------------------------------------------
-  */
+  /* ============================================================
+     OPEN FILE
+  ============================================================ */
 
   const openFile = useCallback(async () => {
     const file = await window.nova.openFile();
@@ -87,11 +81,9 @@ export default function App() {
     playMedia(media);
   }, [playMedia]);
 
-  /*
-  |--------------------------------------------------------------------------
-  | Open folder
-  |--------------------------------------------------------------------------
-  */
+  /* ============================================================
+     OPEN FOLDER
+  ============================================================ */
 
   const openFolder = useCallback(async () => {
     const folder = await window.nova.openFolder();
@@ -111,11 +103,41 @@ export default function App() {
     playMedia(files[0]);
   }, [playMedia]);
 
-  /*
-  |--------------------------------------------------------------------------
-  | Drag & Drop
-  |--------------------------------------------------------------------------
-  */
+  /* ============================================================
+     PLAY NEXT
+  ============================================================ */
+
+  const playNext = useCallback(() => {
+    if (!currentMedia) {
+      return;
+    }
+
+    const index = queue.findIndex((item) => item.path === currentMedia.path);
+
+    if (index >= 0 && index < queue.length - 1) {
+      playMedia(queue[index + 1]);
+    }
+  }, [currentMedia, queue, playMedia]);
+
+  /* ============================================================
+     PLAY PREVIOUS
+  ============================================================ */
+
+  const playPrevious = useCallback(() => {
+    if (!currentMedia) {
+      return;
+    }
+
+    const index = queue.findIndex((item) => item.path === currentMedia.path);
+
+    if (index > 0) {
+      playMedia(queue[index - 1]);
+    }
+  }, [currentMedia, queue, playMedia]);
+
+  /* ============================================================
+     DRAG & DROP
+  ============================================================ */
 
   useEffect(() => {
     function handleDrop(event) {
@@ -162,7 +184,7 @@ export default function App() {
       />
 
       <main className="main">
-        <TopBar openFile={openFile} openFolder={openFolder} />
+        <TopBar openFolder={openFolder} />
 
         {view === "home" && (
           <Home
@@ -178,6 +200,8 @@ export default function App() {
             media={currentMedia}
             queue={queue}
             playMedia={playMedia}
+            playNext={playNext}
+            playPrevious={playPrevious}
             setView={setView}
           />
         )}

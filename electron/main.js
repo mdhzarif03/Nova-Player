@@ -3,7 +3,7 @@ const { app, BrowserWindow, dialog, ipcMain } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
-let mainWindow;
+let mainWindow = null;
 
 const isDev = !app.isPackaged;
 
@@ -19,7 +19,7 @@ function createWindow() {
 
     title: "Nova",
 
-    titleBarStyle: "hidden",
+    frame: false,
 
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -55,11 +55,9 @@ app.on("window-all-closed", () => {
   }
 });
 
-/*
-|--------------------------------------------------------------------------
-| File picker
-|--------------------------------------------------------------------------
-*/
+/* ============================================================
+   FILE DIALOG
+============================================================ */
 
 ipcMain.handle("dialog:openFile", async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
@@ -97,18 +95,16 @@ ipcMain.handle("dialog:openFile", async () => {
     ],
   });
 
-  if (result.canceled || result.filePaths.length === 0) {
+  if (result.canceled || !result.filePaths.length) {
     return null;
   }
 
   return result.filePaths[0];
 });
 
-/*
-|--------------------------------------------------------------------------
-| Folder picker
-|--------------------------------------------------------------------------
-*/
+/* ============================================================
+   FOLDER DIALOG
+============================================================ */
 
 ipcMain.handle("dialog:openFolder", async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
@@ -117,18 +113,16 @@ ipcMain.handle("dialog:openFolder", async () => {
     properties: ["openDirectory"],
   });
 
-  if (result.canceled || result.filePaths.length === 0) {
+  if (result.canceled || !result.filePaths.length) {
     return null;
   }
 
   return result.filePaths[0];
 });
 
-/*
-|--------------------------------------------------------------------------
-| Read media folder
-|--------------------------------------------------------------------------
-*/
+/* ============================================================
+   READ FOLDER
+============================================================ */
 
 ipcMain.handle("media:readFolder", async (_, folderPath) => {
   const supportedExtensions = new Set([
@@ -155,34 +149,78 @@ ipcMain.handle("media:readFolder", async (_, folderPath) => {
     });
 
     return entries
+
       .filter((entry) => entry.isFile())
+
       .filter((entry) =>
         supportedExtensions.has(path.extname(entry.name).toLowerCase()),
       )
+
       .map((entry) => {
         const fullPath = path.join(folderPath, entry.name);
 
+        const stats = fs.statSync(fullPath);
+
         return {
           name: entry.name,
+
           path: fullPath,
+
           extension: path.extname(entry.name).toLowerCase(),
+
+          size: stats.size,
+
+          modified: stats.mtimeMs,
         };
-      });
+      })
+
+      .sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, {
+          numeric: true,
+          sensitivity: "base",
+        }),
+      );
   } catch (error) {
-    console.error("Failed to read folder:", error);
+    console.error("Folder read failed:", error);
 
     return [];
   }
 });
 
-/*
-|--------------------------------------------------------------------------
-| Window controls
-|--------------------------------------------------------------------------
-*/
+/* ============================================================
+   FILE INFORMATION
+============================================================ */
+
+ipcMain.handle("media:getInfo", async (_, filePath) => {
+  try {
+    const stats = fs.statSync(filePath);
+
+    return {
+      name: path.basename(filePath),
+
+      path: filePath,
+
+      extension: path.extname(filePath).toLowerCase(),
+
+      size: stats.size,
+
+      created: stats.birthtimeMs,
+
+      modified: stats.mtimeMs,
+    };
+  } catch {
+    return null;
+  }
+});
+
+/* ============================================================
+   WINDOW CONTROLS
+============================================================ */
 
 ipcMain.handle("window:minimize", () => {
-  mainWindow?.minimize();
+  if (mainWindow) {
+    mainWindow.minimize();
+  }
 });
 
 ipcMain.handle("window:maximize", () => {
@@ -198,5 +236,7 @@ ipcMain.handle("window:maximize", () => {
 });
 
 ipcMain.handle("window:close", () => {
-  mainWindow?.close();
+  if (mainWindow) {
+    mainWindow.close();
+  }
 });

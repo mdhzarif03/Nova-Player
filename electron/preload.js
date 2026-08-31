@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld("nova", {
   readFolder: (folderPath) =>
     ipcRenderer.invoke("media:readFolder", folderPath),
 
+  getMediaInfo: (filePath) => ipcRenderer.invoke("media:getInfo", filePath),
+
   minimize: () => ipcRenderer.invoke("window:minimize"),
 
   maximize: () => ipcRenderer.invoke("window:maximize"),
